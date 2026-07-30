@@ -8,30 +8,52 @@ class TodoScreen extends StatefulWidget {
 }
 
 class _TodoScreenState extends State<TodoScreen> {
+  TextEditingController txtTitle = TextEditingController();
+  List<String> tasks = [];
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("Todo APP",style: TextStyle(color:Colors.white),),backgroundColor:Colors.deepPurple,
+        title: Text('TodoApp', style: TextStyle(color: Colors.white)),
+        backgroundColor: Colors.deepPurple,
       ),
-      body:Column(
+      body: Column(
         children: [
           Row(
             children: [
               Expanded(
                 child: TextField(
-                  decoration: InputDecoration(labelText: "Title",hintText: "Enter Title"),),
+                  controller:txtTitle,
+                  decoration: InputDecoration(
+                    hintText: "Enter title",
+                    labelText: "Title",
+                  ),
+                ),
               ),
-              IconButton(onPressed: () {},icon:Icon(Icons.add)),
+              IconButton(onPressed: () {
+                if(txtTitle.text.isNotEmpty){
+                print(txtTitle.text);
+                tasks.add(txtTitle.text);
+                txtTitle.text = "";
+                setState(() {
+                  
+                });}
+              }, icon: Icon(Icons.add)),
             ],
           ),
           Expanded(
             child: ListView.builder(
-              itemBuilder: (context , index) => Text('hi $index'),
-              itemCount:10
-              )
-              )
-
+              itemBuilder: (context, index) =>
+                  ListTile(title: Text(tasks[index]),
+                  trailing: IconButton(onPressed: (){
+                    tasks.removeAt(index);
+                    setState(() {
+                      
+                    });
+                  }, icon: Icon(Icons.delete)),),
+              itemCount: tasks.length,
+            ),
+          ),
         ],
       ),
     );
