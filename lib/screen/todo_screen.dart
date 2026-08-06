@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:todo/models/tasks.dart';
 
 class TodoScreen extends StatefulWidget {
   const TodoScreen({super.key});
@@ -8,8 +9,10 @@ class TodoScreen extends StatefulWidget {
 }
 
 class _TodoScreenState extends State<TodoScreen> {
+  bool isDone = false;
   TextEditingController txtTitle = TextEditingController();
-  List<String> tasks = [];
+  List<Task> tasks = [];
+  int selIndx = -1;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -33,7 +36,12 @@ class _TodoScreenState extends State<TodoScreen> {
               IconButton(onPressed: () {
                 if(txtTitle.text.isNotEmpty){
                 print(txtTitle.text);
-                tasks.add(txtTitle.text);
+               
+               if(selIndx==-1) {tasks.add(Task(txtTitle.text,false));}
+               else{
+                tasks[selIndx].title = txtTitle.text;
+                selIndx = -1;
+               }
                 txtTitle.text = "";
                 setState(() {
                   
@@ -44,13 +52,37 @@ class _TodoScreenState extends State<TodoScreen> {
           Expanded(
             child: ListView.builder(
               itemBuilder: (context, index) =>
-                  ListTile(title: Text(tasks[index]),
-                  trailing: IconButton(onPressed: (){
-                    tasks.removeAt(index);
-                    setState(() {
-                      
-                    });
-                  }, icon: Icon(Icons.delete)),),
+                  ListTile(
+                    leading: 
+                    Checkbox(
+                      value: tasks[index].isCompleted, 
+                      onChanged: (v){
+                        tasks[index].isCompleted = v!;
+                        setState(() {
+                          
+                        });
+                      }),
+                    title: Text(tasks[index].title),
+                  trailing: SizedBox(
+                    width: 100,
+                    child: Row(
+                      children: [
+                        IconButton(onPressed: (){
+                          txtTitle.text = tasks[index].title;
+                          selIndx = index;
+                          setState(() {
+                            
+                          });
+                        }, icon: Icon(Icons.edit)),
+                        IconButton(onPressed: (){
+                          tasks.removeAt(index);
+                          setState(() {
+                            
+                          });
+                        }, icon: Icon(Icons.delete)),
+                      ],
+                    ),
+                  ),),
               itemCount: tasks.length,
             ),
           ),
@@ -59,3 +91,4 @@ class _TodoScreenState extends State<TodoScreen> {
     );
   }
 }
+
